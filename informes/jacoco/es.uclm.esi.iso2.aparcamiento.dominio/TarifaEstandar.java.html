@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TarifaEstandar.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ISO2-2026-GrupoB04-Testing-P1</a> &gt; <a href="index.source.html" class="el_package">es.uclm.esi.iso2.aparcamiento.dominio</a> &gt; <span class="el_source">TarifaEstandar.java</span></div><h1>TarifaEstandar.java</h1><pre class="source lang-java linenums">package es.uclm.esi.iso2.aparcamiento.dominio;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+/**
+ * Reglas de negocio del aparcamiento:
+ * &lt;ul&gt;
+ *   &lt;li&gt;Los primeros 30 minutos de la estancia son gratuitos.&lt;/li&gt;
+ *   &lt;li&gt;A partir de ahí se cobra 0,05 EUR por minuto.&lt;/li&gt;
+ *   &lt;li&gt;Tope máximo de 20 EUR por cada periodo de 24 horas contado desde la entrada.&lt;/li&gt;
+ * &lt;/ul&gt;
+ * Los 30 minutos gratuitos se aplican una sola vez, al principio de la estancia.
+ * Cada periodo completo de 24 horas cuesta el tope (20 EUR); el resto de minutos
+ * se cobra por minuto, también con el tope de 20 EUR.
+ */
+<span class="fc" id="L17">public class TarifaEstandar implements CalculadoraTarifa {</span>
+
+    public static final long MINUTOS_GRATIS = 30;
+    public static final long MINUTOS_POR_DIA = 24L * 60L;
+<span class="fc" id="L21">    public static final BigDecimal PRECIO_MINUTO = new BigDecimal(&quot;0.05&quot;);</span>
+<span class="fc" id="L22">    public static final BigDecimal TOPE_DIARIO = new BigDecimal(&quot;20.00&quot;);</span>
+
+    @Override
+    public BigDecimal calcularCoste(Estancia estancia) {
+<span class="fc" id="L26">        long minutos = estancia.getMinutos();</span>
+
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (minutos &lt;= MINUTOS_GRATIS) {</span>
+<span class="fc" id="L29">            return BigDecimal.ZERO.setScale(2);</span>
+        }
+
+<span class="fc" id="L32">        long diasCompletos = minutos / MINUTOS_POR_DIA;</span>
+<span class="fc" id="L33">        long minutosResto = minutos % MINUTOS_POR_DIA;</span>
+
+        long minutosCobrablesResto;
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (diasCompletos == 0) {</span>
+<span class="fc" id="L37">            minutosCobrablesResto = minutosResto - MINUTOS_GRATIS;</span>
+        } else {
+<span class="fc" id="L39">            minutosCobrablesResto = minutosResto;</span>
+        }
+
+<span class="fc" id="L42">        BigDecimal costeResto = PRECIO_MINUTO.multiply(BigDecimal.valueOf(minutosCobrablesResto));</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        if (costeResto.compareTo(TOPE_DIARIO) &gt; 0) {</span>
+<span class="fc" id="L44">            costeResto = TOPE_DIARIO;</span>
+        }
+
+<span class="fc" id="L47">        BigDecimal costeDias = TOPE_DIARIO.multiply(BigDecimal.valueOf(diasCompletos));</span>
+<span class="fc" id="L48">        return costeDias.add(costeResto).setScale(2, RoundingMode.HALF_UP);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
