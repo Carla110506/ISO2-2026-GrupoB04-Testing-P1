@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ControladorAparcamiento.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ISO2-2026-GrupoB04-Testing-P1</a> &gt; <a href="index.source.html" class="el_package">es.uclm.esi.iso2.aparcamiento.ui</a> &gt; <span class="el_source">ControladorAparcamiento.java</span></div><h1>ControladorAparcamiento.java</h1><pre class="source lang-java linenums">package es.uclm.esi.iso2.aparcamiento.ui;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+import es.uclm.esi.iso2.aparcamiento.dominio.CalculadoraTarifa;
+import es.uclm.esi.iso2.aparcamiento.dominio.Estancia;
+import es.uclm.esi.iso2.aparcamiento.excepciones.EstanciaInvalidaException;
+import es.uclm.esi.iso2.aparcamiento.excepciones.FormatoFechaInvalidoException;
+
+/**
+ * Coordina la interfaz de consola con la lógica de dominio.
+ * El dominio no conoce esta clase: la dependencia va solo de la UI al dominio.
+ */
+public class ControladorAparcamiento {
+
+    private final LectorConsola lector;
+    private final PantallaConsola pantalla;
+    private final CalculadoraTarifa tarifa;
+
+<span class="fc" id="L21">    public ControladorAparcamiento(LectorConsola lector, PantallaConsola pantalla, CalculadoraTarifa tarifa) {</span>
+<span class="fc" id="L22">        this.lector = lector;</span>
+<span class="fc" id="L23">        this.pantalla = pantalla;</span>
+<span class="fc" id="L24">        this.tarifa = tarifa;</span>
+<span class="fc" id="L25">    }</span>
+
+    /** Bucle principal: calcula estancias hasta que el usuario escribe &quot;salir&quot;. */
+    public void ejecutar() {
+<span class="fc" id="L29">        pantalla.mostrarMensaje(&quot;=== Cálculo del coste de aparcamiento ===&quot;);</span>
+<span class="fc" id="L30">        pantalla.mostrarMensaje(&quot;Formato de fecha: &quot; + LectorConsola.FORMATO + &quot; (escribe 'salir' para terminar)&quot;);</span>
+
+        while (true) {
+            LocalDateTime entrada;
+            LocalDateTime salida;
+            try {
+<span class="fc" id="L36">                entrada = pedirFecha(&quot;Fecha/hora de entrada: &quot;);</span>
+<span class="fc" id="L37">                salida = pedirFecha(&quot;Fecha/hora de salida:  &quot;);</span>
+<span class="fc" id="L38">            } catch (FinEntradaException e) {</span>
+<span class="fc" id="L39">                pantalla.mostrarMensaje(&quot;Hasta luego.&quot;);</span>
+<span class="fc" id="L40">                return;</span>
+<span class="fc" id="L41">            }</span>
+<span class="fc" id="L42">            procesar(entrada, salida);</span>
+<span class="fc" id="L43">        }</span>
+    }
+
+    /** Calcula y muestra el coste; muestra el error si la estancia no es válida. */
+    public void procesar(LocalDateTime entrada, LocalDateTime salida) {
+        try {
+<span class="fc" id="L49">            Estancia estancia = new Estancia(entrada, salida);</span>
+<span class="fc" id="L50">            BigDecimal coste = tarifa.calcularCoste(estancia);</span>
+<span class="fc" id="L51">            pantalla.mostrarCoste(estancia.getMinutos(), coste);</span>
+<span class="fc" id="L52">        } catch (EstanciaInvalidaException e) {</span>
+<span class="fc" id="L53">            pantalla.mostrarError(e.getMessage());</span>
+<span class="fc" id="L54">        }</span>
+<span class="fc" id="L55">    }</span>
+
+    private LocalDateTime pedirFecha(String mensaje) throws FinEntradaException {
+        while (true) {
+<span class="fc" id="L59">            pantalla.pedir(mensaje);</span>
+<span class="fc" id="L60">            String linea = lector.leerLinea();</span>
+<span class="fc bfc" id="L61" title="All 4 branches covered.">            if (linea == null || linea.equalsIgnoreCase(&quot;salir&quot;)) {</span>
+<span class="fc" id="L62">                throw new FinEntradaException();</span>
+            }
+            try {
+<span class="fc" id="L65">                return lector.parsearFecha(linea);</span>
+<span class="fc" id="L66">            } catch (FormatoFechaInvalidoException e) {</span>
+<span class="fc" id="L67">                pantalla.mostrarError(e.getMessage());</span>
+            }
+<span class="fc" id="L69">        }</span>
+    }
+
+    /** Señala que el usuario quiere terminar (o que no hay más entrada). */
+    private static class FinEntradaException extends Exception {
+        private static final long serialVersionUID = 1L;
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

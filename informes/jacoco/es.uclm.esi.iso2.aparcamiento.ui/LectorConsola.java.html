@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LectorConsola.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ISO2-2026-GrupoB04-Testing-P1</a> &gt; <a href="index.source.html" class="el_package">es.uclm.esi.iso2.aparcamiento.ui</a> &gt; <span class="el_source">LectorConsola.java</span></div><h1>LectorConsola.java</h1><pre class="source lang-java linenums">package es.uclm.esi.iso2.aparcamiento.ui;
+
+import java.io.InputStream;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.util.NoSuchElementException;
+import java.util.Scanner;
+
+import es.uclm.esi.iso2.aparcamiento.excepciones.FormatoFechaInvalidoException;
+
+/**
+ * Lee datos de teclado. Recibe el InputStream por constructor para poder
+ * probarlo sin teclado real (por ejemplo con un ByteArrayInputStream).
+ */
+public class LectorConsola {
+
+    /** Formato que se muestra al usuario. */
+    public static final String FORMATO = &quot;dd/MM/aaaa HH:mm&quot;;
+<span class="fc" id="L21">    private static final DateTimeFormatter FORMATEADOR =</span>
+<span class="fc" id="L22">            DateTimeFormatter.ofPattern(&quot;dd/MM/uuuu HH:mm&quot;).withResolverStyle(ResolverStyle.STRICT);</span>
+
+    private final Scanner scanner;
+
+<span class="fc" id="L26">    public LectorConsola(InputStream entrada) {</span>
+<span class="fc" id="L27">        this.scanner = new Scanner(entrada);</span>
+<span class="fc" id="L28">    }</span>
+
+    /** Devuelve la siguiente línea, o null si ya no hay más entrada. */
+    public String leerLinea() {
+        try {
+<span class="fc" id="L33">            return scanner.nextLine().trim();</span>
+<span class="fc" id="L34">        } catch (NoSuchElementException e) {</span>
+<span class="fc" id="L35">            return null;</span>
+        }
+    }
+
+    /** Convierte un texto con formato dd/MM/yyyy HH:mm en fecha/hora. */
+    public LocalDateTime parsearFecha(String texto) throws FormatoFechaInvalidoException {
+<span class="fc bfc" id="L41" title="All 4 branches covered.">        if (texto == null || texto.isBlank()) {</span>
+<span class="fc" id="L42">            throw new FormatoFechaInvalidoException(String.valueOf(texto), FORMATO);</span>
+        }
+        try {
+<span class="fc" id="L45">            return LocalDateTime.parse(texto.trim(), FORMATEADOR);</span>
+<span class="fc" id="L46">        } catch (DateTimeParseException e) {</span>
+<span class="fc" id="L47">            throw new FormatoFechaInvalidoException(texto, FORMATO);</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
